@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile containing settings, total hours, streak, and overall completion rate",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "targetCompletionDate": { "type": "string", "description": "Target completion date (YYYY-MM-DD)" },
+        "weeklyTargetHours": { "type": "number", "description": "Target study hours per week" },
+        "totalStudyMinutes": { "type": "number", "description": "Cumulative study minutes logged" },
+        "streakDays": { "type": "number", "description": "Current consecutive active days" },
+        "hackerRankSolvedCount": { "type": "number", "description": "Count of HackerRank problems solved" },
+        "createdAt": { "type": "string", "description": "Account creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Last profile update timestamp" }
+      },
+      "required": ["uid", "email"]
+    },
+    "StepProgress": {
+      "title": "StepProgress",
+      "description": "Progress record for one of the 5 blueprint steps",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "stepId": { "type": "number", "description": "Step number (1 to 5)" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"], "description": "Step progress status" },
+        "completionPercentage": { "type": "number", "description": "Calculated 0-100 percentage" },
+        "completedTaskIds": { "type": "array", "description": "List of finished module task keys" },
+        "notes": { "type": "string", "description": "User reflection notes for this step" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["userId", "stepId", "status"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "File upload and project submission artifact metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "stepId": { "type": "number", "description": "Associated step (1-5)" },
+        "projectKey": { "type": "string", "description": "Project identifier (e.g. cli_todo, bank_account, scraper, flask_api)" },
+        "fileName": { "type": "string", "description": "Uploaded file name" },
+        "fileSize": { "type": "number", "description": "File size in bytes" },
+        "fileType": { "type": "string", "description": "MIME type or file extension" },
+        "contentSnippet": { "type": "string", "description": "Code snippet or parsed text summary" },
+        "pep8Score": { "type": "number", "description": "Automated code quality & PEP 8 score out of 100" },
+        "metrics": { "type": "object", "description": "Analyzed code stats (lines, functions, classes, imports)" },
+        "status": { "type": "string", "enum": ["pending", "verified", "needs_revision"], "description": "Review status" },
+        "createdAt": { "type": "string", "description": "Timestamp created" }
+      },
+      "required": ["userId", "stepId", "fileName"]
+    },
+    "HackerRankLog": {
+      "title": "HackerRankLog",
+      "description": "Log entry for Step 01 HackerRank problem progress",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "problemTitle": { "type": "string", "description": "Problem title" },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"], "description": "Problem difficulty" },
+        "category": { "type": "string", "description": "Syntax, Control Flow, Iteration, Functions, Data Structures" },
+        "solutionCode": { "type": "string", "description": "Optional Python solution code snippet" },
+        "solvedAt": { "type": "string", "description": "Date problem was solved" }
+      },
+      "required": ["userId", "problemTitle"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Recorded study timer session for velocity tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "stepId": { "type": "number", "description": "Step focused on" },
+        "durationMinutes": { "type": "number", "description": "Session duration in minutes" },
+        "topic": { "type": "string", "description": "Topic or task studied" },
+        "timestamp": { "type": "string", "description": "Session timestamp" }
+      },
+      "required": ["userId", "durationMinutes"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile and global learning statistics"
+    },
+    "/users/{userId}/stepProgress/{stepDocId}": {
+      "schema": "StepProgress",
+      "description": "Progress tracking for each of the 5 curriculum steps"
+    },
+    "/users/{userId}/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Uploaded code files, deliverables, and automated analysis reports"
+    },
+    "/users/{userId}/hackerrank/{logId}": {
+      "schema": "HackerRankLog",
+      "description": "HackerRank 30+ problem log"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": "StudySession",
+      "description": "Logged study sessions for weekly commitment analytics"
+    }
+  }
+}
